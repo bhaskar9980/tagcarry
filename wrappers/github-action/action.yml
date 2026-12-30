@@ -1,0 +1,123 @@
+name: "TagKeep PDF/UA-1 CI Gate"
+description: "Local-first zero-upload PDF/UA-1 structural v1->v2 regression check, repair, and zero-drift pixel proof."
+author: "TagKeep"
+
+inputs:
+  target:
+    description: "Target (or re-exported v2) PDF path to validate."
+    required: true
+  ref-v1:
+    description: "Optional v1 reference PDF for structural carry-forward & diff."
+    required: false
+    default: ""
+  lang:
+    description: "Default BCP-47 language tag."
+    required: false
+    default: "en-US"
+  merge-split-spans:
+    description: "Merge InDesign line-split <Span> fragments (true/false)."
+    required: false
+    default: "false"
+  max-regressions:
+    description: "Maximum allowed v1->v2 structural error regressions."
+    required: false
+    default: "0"
+  max-mech-errors:
+    description: "Maximum allowed remaining mechanical errors."
+    required: false
+    default: "0"
+  max-sem-errors:
+    description: "Optional maximum allowed semantic errors (empty = report only)."
+    required: false
+    default: ""
+  require-zero-drift:
+    description: "Fail if mechanical repair altered any rendered pixels (true/false)."
+    required: false
+    default: "true"
+  require-verapdf:
+    description: "Require veraPDF PDF/UA-1 rule validation pass (true/false)."
+    required: false
+    default: "false"
+  api-url:
+    description: "Optional running TagKeep API URL (e.g. http://127.0.0.1:8765)."
+    required: false
+    default: ""
+  out-pdf:
+    description: "Save the repaired PDF here and publish this file. Needs a license key in the variable TAGKEEP_LICENSE_KEY of the job. Without out-pdf, the target itself must be free of errors."
+    required: false
+    default: ""
+  sarif-file:
+    description: "Optional output path for SARIF v2.1.0 file."
+    required: false
+    default: "tagkeep-results.sarif"
+  junit-file:
+    description: "Optional output path for JUnit XML file."
+    required: false
+    default: ""
+  python-bin:
+    description: "Python interpreter path with tagkeep installed."
+    required: false
+    default: "python"
+
+outputs:
+  exit-code:
+    description: "0 if gate passed, 2 if gate failed, 1 on runtime error."
+    value: ${{ steps.gate.outputs.exit_code }}
+  sarif-file:
+    description: "Path to generated SARIF v2.1.0 file (empty if not produced)."
+    value: ${{ steps.gate.outputs.sarif_file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run TagKeep CI Gate
+      id: gate
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_REF_V1: ${{ inputs.ref-v1 }}
+        INPUT_LANG: ${{ inputs.lang }}
+        INPUT_MERGE_SPANS: ${{ inputs.merge-split-spans }}
+        INPUT_MAX_REG: ${{ inputs.max-regressions }}
+        INPUT_MAX_MECH: ${{ inputs.max-mech-errors }}
+        INPUT_MAX_SEM: ${{ inputs.max-sem-errors }}
+        INPUT_ZERO_DRIFT: ${{ inputs.require-zero-drift }}
+        INPUT_VERAPDF: ${{ inputs.require-verapdf }}
+        INPUT_API_URL: ${{ inputs.api-url }}
+        INPUT_OUT_PDF: ${{ inputs.out-pdf }}
+        INPUT_SARIF: ${{ inputs.sarif-file }}
+        INPUT_JUNIT: ${{ inputs.junit-file }}
+        PY_BIN: ${{ inputs.python-bin }}
+      run: |
+        set +e
+        [ -n "$INPUT_SARIF" ] && rm -f "$INPUT_SARIF"  # an older file must not count as the result of this run
+        args=(
+          ci-gate "$INPUT_TARGET"
+          --lang "${INPUT_LANG:-en-US}"
+          --max-regressions "${INPUT_MAX_REG:-0}"
+          --max-mech-errors "${INPUT_MAX_MECH:-0}"
+        )
+        [ -n "$INPUT_REF_V1" ] && args+=(--ref-v1 "$INPUT_REF_V1")
+        [ -n "$INPUT_MAX_SEM" ] && args+=(--max-sem-errors "$INPUT_MAX_SEM")
+        [ -n "$INPUT_API_URL" ] && args+=(--api-url "$INPUT_API_URL")
+        [ "${INPUT_MERGE_SPANS,,}" = "true" ] && args+=(--merge-split-spans)
+        [ "${INPUT_ZERO_DRIFT,,}" = "true" ] && args+=(--require-zero-drift)
+        if [ "${INPUT_VERAPDF,,}" = "true" ]; then
+          args+=(--require-verapdf)
+        else
+          args+=(--no-verapdf)
+        fi
+        [ -n "$INPUT_OUT_PDF" ] && args+=(--out-pdf "$INPUT_OUT_PDF")
+        [ -n "$INPUT_SARIF" ] && args+=(--sarif "$INPUT_SARIF")
+        [ -n "$INPUT_JUNIT" ] && args+=(--junit "$INPUT_JUNIT")
+        [ -n "${GITHUB_STEP_SUMMARY:-}" ] && args+=(--github-summary "$GITHUB_STEP_SUMMARY")
+
+        "$PY_BIN" -m tagkeep "${args[@]}"
+        rc=$?
+        echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+        if [ -n "$INPUT_SARIF" ] && [ -f "$INPUT_SARIF" ]; then
+          echo "sarif_file=$INPUT_SARIF" >> "$GITHUB_OUTPUT"
+        else
+          echo "sarif_file=" >> "$GITHUB_OUTPUT"
+        fi
+        exit $rc

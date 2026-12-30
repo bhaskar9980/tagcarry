@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TagKeep: export a PDF again and keep its accessibility tags</title>
+<meta name="description" content="TagKeep takes picture descriptions, headings and table headers from the earlier version of a PDF and puts them into the new export. It works on your own computer.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+  /* Geist: Copyright 2024 The Geist Project Authors, SIL Open Font License 1.1, https://openfontlicense.org */
+  @font-face { font-family: Geist; font-weight: 400; src: url(geist-400.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: Geist; font-weight: 600; src: url(geist-600.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --canvas: #f6f5f1; --surface: #fff; --text: #141310; --muted: #4e4b45; --line: #d9d6ce;
+    --accent: #2e57d1; --pass: #047857; --fail: #b42318;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { background: var(--canvas); color: var(--text); font: 400 1.0625rem/1.6 Geist, system-ui, sans-serif; }
+  header, main, footer { max-width: 70rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding-block: 1.25rem; }
+  header nav { display: flex; gap: 1.5rem; }
+  .brand { display: flex; align-items: center; gap: .625rem; font-weight: 600; }
+  h1, h2, h3 { font-weight: 600; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+  h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.04; letter-spacing: -.035em; }
+  h2 { font-size: clamp(1.625rem, 3vw, 2.125rem); margin-bottom: 1.25rem; }
+  h3 { font-size: 1.125rem; letter-spacing: -.01em; }
+  section { padding-block: 3.5rem; }
+  section + section { border-top: 1px solid var(--line); }
+  p, li { max-width: 42rem; }
+  p + p, h3 + p { margin-top: .5rem; }
+  ul, ol { padding-left: 1.25rem; }
+  li + li { margin-top: .5rem; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .muted { color: var(--muted); }
+  .button { display: inline-block; padding: .75rem 1.25rem; border-radius: .5rem; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+  .button:hover { background: #2447b3; }
+  .skip { position: absolute; left: -999rem; }
+  .skip:focus { left: 1rem; top: 1rem; background: var(--text); color: #fff; padding: .5rem 1rem; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3.5rem; align-items: center; padding-block: 3rem 4rem; }
+  .hero p { margin-top: 1.25rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.75rem; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: .9375rem; line-height: 1.4; }
+  caption { caption-side: bottom; padding-top: .75rem; text-align: left; color: var(--muted); font-size: .875rem; }
+  th, td { padding: .875rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+  thead th, tbody th { font-weight: 600; }
+  .lost { color: var(--fail); }
+  .back { color: var(--pass); font-weight: 600; }
+
+  img { display: block; width: 100%; height: auto; }
+  .shot { border: 1px solid var(--line); border-radius: .75rem; margin-bottom: 2rem; }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3.5rem; }
+
+  .plan { display: grid; grid-template-columns: minmax(0, 1fr) 9rem 6.5rem; gap: .25rem 1.5rem; align-items: start; padding-block: 1.5rem; border-top: 1px solid var(--line); }
+  .plan:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
+  .plan > * { grid-column: 1; margin: 0; }
+  .plan .price { grid-column: 2; grid-row: 1 / span 3; }
+  .plan .price strong { display: block; font-size: 1.75rem; line-height: 1.1; }
+  .plan .button { grid-column: 3; grid-row: 1 / span 3; text-align: center; }
+  .steps { margin-top: 1rem; }
+
+  pre { background: var(--text); color: #fff; padding: 1rem 1.25rem; border-radius: .5rem; font: .875rem/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .75rem; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3.5rem; }
+  footer { border-top: 1px solid var(--line); padding-block: 2rem; color: var(--muted); }
+
+  @media (max-width: 54rem) {
+    .hero, .facts, .two { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .hero { padding-block: 1.5rem 3rem; }
+    table { font-size: .8125rem; }
+    th, td { padding: .625rem .5rem; overflow-wrap: anywhere; hyphens: auto; }
+    .plan { grid-template-columns: minmax(0, 1fr); }
+    .plan .price, .plan .button { grid-column: 1; grid-row: auto; }
+    .plan .price { order: 1; margin-top: .5rem; }
+    .plan .button { order: 2; justify-self: start; margin-top: .75rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header>
+  <span class="brand"><img src="logo.svg" alt="" style="width: 2rem">TagKeep</span>
+  <nav aria-label="Page">
+    <a href="#price">Price</a>
+    <a href="#install">Install</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div>
+      <h1>Export your PDF again and keep its tags</h1>
+      <p>You made a PDF accessible. Then the text changed, and the new export from InDesign, Word or Canva came back without your descriptions, headings and table headers. TagKeep takes them from the earlier version and puts them into the new one.</p>
+      <p>Your PDFs stay on your own computer.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/bhaskar9980/tagkeep/releases/download/v1.1.0/TagKeep-1.1.0-windows.zip">Download for Windows</a>
+        <a href="#install">Mac, Linux and build servers</a>
+      </div>
+      <p class="muted">Checking is free. Saving repaired PDFs is free for 14 days, without your email address.</p>
+    </div>
+
+    <table>
+      <caption>From our tests: a short annual report, repaired in one run</caption>
+      <thead>
+        <tr><th scope="col">Tag</th><th scope="col">Earlier version</th><th scope="col">New export</th><th scope="col">After TagKeep</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Picture</th><td>“Bar chart showing quarterly transit ridership”</td><td class="lost">No description</td><td class="back">“Bar chart showing quarterly transit ridership”</td></tr>
+        <tr><th scope="row">Heading</th><td>H2</td><td class="lost">Normal text</td><td class="back">H2</td></tr>
+        <tr><th scope="row">Table header</th><td>TH for its column</td><td class="lost">Normal cell</td><td class="back">TH for its column</td></tr>
+        <tr><th scope="row">Language</th><td>English</td><td class="lost">Not set</td><td class="back">English</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>You see every repair before you publish</h2>
+    <img class="shot" src="screenshot.png" width="1271" height="1000" alt="TagKeep after the check of an annual report. 0 of 13 problems are left, veraPDF passed, and the look of the pages is unchanged. Below, the description of a bar chart and three table headers are marked as restored.">
+    <div class="facts">
+      <div><h3>The pages look the same</h3><p>TagKeep compares every page before and after the repair and shows you the difference.</p></div>
+      <div><h3>You decide about new things</h3><p>When new text looks like a heading, or a new table has no header cells, TagKeep asks you.</p></div>
+      <div><h3>One PDF or a whole folder</h3><p>Give it the new PDFs and their earlier versions. It finds the pairs by the file names.</p></div>
+      <div><h3>On your build server, too</h3><p>One command repairs a PDF and stops the build if something is still wrong. The PDF never leaves your server.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it cannot do</h2>
+    <ul>
+      <li>Add tags to a PDF that was exported without any tags.</li>
+      <li>Write a description for a new picture.</li>
+      <li>Promise that a PDF meets the law, for example the ADA, Section 508 or the European Accessibility Act. TagKeep checks technical rules of PDF/UA-1. A person has to check the result.</li>
+    </ul>
+  </section>
+
+  <section id="price">
+    <h2>Price</h2>
+    <div class="plan">
+      <h3>Free</h3>
+      <p class="price"><strong>$0</strong></p>
+      <p>Check and compare as many PDFs as you want, and see the whole result.</p>
+    </div>
+    <div class="plan">
+      <h3>Team</h3>
+      <p class="price"><strong>$199</strong> per year</p>
+      <p>Save the repaired PDFs, one by one or many at once. With help by email.</p>
+      <p class="muted">5 computers, build servers count too</p>
+      <a class="button" href="mailto:bhaskar9980@gmail.com?subject=TagKeep%20order&amp;body=Hello%2C%0D%0Aplease%20send%20me%20the%20invoice%20for%20this%20order.%0D%0A%0D%0APlan%3A%20Team%0D%0AQuantity%3A%205%20computers%0D%0AOrganization%3A%20%0D%0AName%3A%20%0D%0AEmail%3A%20%0D%0ACountry%3A%20%0D%0AVAT%20or%20GST%20number%3A%20" aria-label="Order the Team license">Order</a>
+    </div>
+    <div class="plan">
+      <h3>Repair service</h3>
+      <p class="price"><strong>$99</strong> per PDF</p>
+      <p>You send the old and the new PDF and get the repaired PDF and a report back. You install nothing.</p>
+      <p class="muted">Up to 50 pages, a PDF with 100 pages counts as two. NDA on request</p>
+      <a class="button" href="mailto:bhaskar9980@gmail.com?subject=TagKeep%20order&amp;body=Hello%2C%0D%0Aplease%20send%20me%20the%20invoice%20for%20this%20order.%0D%0A%0D%0APlan%3A%20Repair%20service%0D%0AQuantity%3A%201%20PDF%0D%0AOrganization%3A%20%0D%0AName%3A%20%0D%0AEmail%3A%20%0D%0ACountry%3A%20%0D%0AVAT%20or%20GST%20number%3A%20" aria-label="Order the repair service">Order</a>
+    </div>
+    <h3>How to buy</h3>
+    <ol class="steps">
+      <li>Click <strong>Order</strong>. Your email program opens with the order. Fill in your name and country, and send it. Without an email program, write to <a href="mailto:bhaskar9980@gmail.com">bhaskar9980@gmail.com</a>.</li>
+      <li>You get the invoice by email and pay it within 15 days.</li>
+      <li>After your payment you get the license key by email, within one working day. Enter it in TagKeep on the page Plans. For the repair service, we ask you for the two PDFs.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>How can I be sure that nothing is sent?</h2>
+    <ul>
+      <li><strong>Switch off the network.</strong> TagKeep works the same.</li>
+      <li><strong>Read the code.</strong> The package for Python is readable source code, and your IT department may look at every line.</li>
+      <li><strong>Compare the checksum.</strong> GitHub shows it next to each file on the <a href="https://github.com/bhaskar9980/tagkeep/releases">download page</a>.</li>
+      <li><strong>Install nothing.</strong> Send us a PDF that is already public and see what TagKeep makes of it.</li>
+    </ul>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <div class="two">
+      <div>
+        <h3>Windows</h3>
+        <p>Download the <a href="https://github.com/bhaskar9980/tagkeep/releases/download/v1.1.0/TagKeep-1.1.0-windows.zip">ZIP file</a>, unpack it and double-click <strong>tagkeep.exe</strong>. Your browser opens with TagKeep.</p>
+        <p>Windows warns you the first time, because the program has no paid certificate. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+      </div>
+      <div>
+        <h3>Mac, Linux and build servers</h3>
+        <p>You need Python 3.11 or newer.</p>
+        <pre>python3 -m venv ~/tagkeep
+~/tagkeep/bin/pip install https://github.com/bhaskar9980/tagkeep/releases/download/v1.1.0/tagkeep-1.1.0-py3-none-any.whl
+~/tagkeep/bin/tagkeep serve --open</pre>
+      </div>
+    </div>
+    <p style="margin-top: 1.5rem">The <a href="https://github.com/bhaskar9980/tagkeep/blob/main/docs/USER_GUIDE.md">user guide</a> explains everything else, also how to use TagKeep on a build server.</p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact, terms and privacy</h2>
+    <div class="two">
+      <div><h3>Contact</h3><p>TagKeep is made and sold by Bhaskar Rongali, India. Write to <a href="mailto:bhaskar9980@gmail.com">bhaskar9980@gmail.com</a>.</p></div>
+      <div><h3>Terms</h3><p>The <a href="https://github.com/bhaskar9980/tagkeep/blob/main/LICENSE">license agreement</a> has the complete terms.</p></div>
+      <div><h3>Refund</h3><p>Write to us within 14 days after your payment, and you get everything back.</p></div>
+      <div><h3>Privacy</h3><p>TagKeep sends nothing. This page has no cookies and no statistics, but the company that hosts it sees your IP address. If you write to us or order something, we keep your email and your order, because the tax office wants to see them. PDFs for the repair service are deleted 7 days after you got the result.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 Bhaskar Rongali</footer>
+</body>
+</html>
