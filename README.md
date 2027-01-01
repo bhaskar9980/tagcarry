@@ -22,7 +22,7 @@ You made a PDF accessible, with descriptions for pictures, headings and table he
 
 Try everything for 14 days, without payment and without your email address. After a payment, you can get a full refund within 14 days.
 
-**How to buy:** open TagCarry, click **Plans**, then **Order**. Your email program opens with the finished order. You get the invoice by email, and the license key after your payment. You need no account. You can also just write to [bhaskar9980@gmail.com](mailto:bhaskar9980@gmail.com). For the repair service, you do not have to install anything.
+**How to buy:** open TagCarry, click **Plans**, then **Order**. TagCarry writes the order as an email: send it with your email program, or copy the text. You get the invoice by email, and the license key after your payment. You need no account. You can also just write to [bhaskar9980@gmail.com](mailto:bhaskar9980@gmail.com). For the repair service, you do not have to install anything.
 
 ## Install
 
@@ -39,7 +39,7 @@ You need Python 3.11 or newer.
 
 ```bash
 python3 -m venv ~/tagcarry
-~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.0/tagcarry-1.2.0-py3-none-any.whl
+~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
 ~/tagcarry/bin/tagcarry serve --open
 ```
 

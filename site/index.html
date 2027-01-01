@@ -33,10 +33,11 @@
   ul, ol { padding-left: 1.25rem; }
   li + li { margin-top: .5rem; }
   a { color: var(--accent); text-underline-offset: .2em; }
-  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
   .muted { color: var(--muted); }
-  .button { display: inline-block; padding: .75rem 1.25rem; border-radius: .5rem; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+  .button { display: inline-block; padding: .75rem 1.25rem; border-radius: .5rem; background: var(--accent); color: #fff; border: 0; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
   .button:hover { background: #2447b3; }
+  .button:disabled { display: none; } /* without JavaScript, the text can only be copied by hand */
   .skip { position: absolute; left: -999rem; }
   .skip:focus { left: 1rem; top: 1rem; background: var(--text); color: #fff; padding: .5rem 1rem; }
 
@@ -55,12 +56,15 @@
   .shot { border: 1px solid var(--line); border-radius: .75rem; margin-bottom: 2rem; }
   .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3.5rem; }
 
-  .plan { display: grid; grid-template-columns: minmax(0, 1fr) 9rem 6.5rem; gap: .25rem 1.5rem; align-items: start; padding-block: 1.5rem; border-top: 1px solid var(--line); }
+  .plan { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 9rem 6.5rem; gap: .25rem 1.5rem; align-items: start; padding-block: 1.5rem; border-top: 1px solid var(--line); }
   .plan:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
   .plan > * { grid-column: 1; margin: 0; }
   .plan .price { grid-column: 2; grid-row: 1 / span 3; }
   .plan .price strong { display: block; font-size: 1.75rem; line-height: 1.1; }
-  .plan .button { grid-column: 3; grid-row: 1 / span 3; text-align: center; }
+  .plan .order { grid-column: 1 / -1; }
+  .order summary { position: absolute; top: 1.5rem; right: 0; width: 6.5rem; text-align: center; }
+  .order summary::-webkit-details-marker { display: none; }
+  .order p { margin-top: 1rem; }
   .steps { margin-top: 1rem; }
 
   pre { background: var(--text); color: #fff; padding: 1rem 1.25rem; border-radius: .5rem; font: .875rem/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .75rem; }
@@ -73,9 +77,10 @@
     table { font-size: .8125rem; }
     th, td { padding: .625rem .5rem; overflow-wrap: anywhere; hyphens: auto; }
     .plan { grid-template-columns: minmax(0, 1fr); }
-    .plan .price, .plan .button { grid-column: 1; grid-row: auto; }
+    .plan .price { grid-column: 1; grid-row: auto; }
     .plan .price { order: 1; margin-top: .5rem; }
-    .plan .button { order: 2; justify-self: start; margin-top: .75rem; }
+    .plan .order { order: 2; }
+    .order summary { position: static; margin-top: .75rem; }
   }
 </style>
 </head>
@@ -98,7 +103,7 @@
       <p>You made a PDF accessible. Then the text changed, and the new export from InDesign, Word or Canva came back without your descriptions, headings and table headers. TagCarry takes them from the earlier version and puts them into the new one.</p>
       <p>Your PDFs stay on your own computer.</p>
       <div class="actions">
-        <a class="button" href="https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.0/TagCarry-1.2.0-windows.zip">Download for Windows</a>
+        <a class="button" href="https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/TagCarry-1.2.1-windows.zip">Download for Windows</a>
         <a href="#install">Mac, Linux and build servers</a>
       </div>
       <p class="muted">Checking is free. Saving repaired PDFs is free for 14 days, without your email address.</p>
@@ -150,18 +155,46 @@
       <p class="price"><strong>$199</strong> per year</p>
       <p>Save the repaired PDFs, one by one or many at once. With help by email.</p>
       <p class="muted">5 computers, build servers count too</p>
-      <a class="button" href="mailto:bhaskar9980@gmail.com?subject=TagCarry%20order&amp;body=Hello%2C%0D%0Aplease%20send%20me%20the%20invoice%20for%20this%20order.%0D%0A%0D%0APlan%3A%20Team%0D%0AQuantity%3A%205%20computers%0D%0AOrganization%3A%20%0D%0AName%3A%20%0D%0AEmail%3A%20%0D%0ACountry%3A%20%0D%0AVAT%20or%20GST%20number%3A%20" aria-label="Order the Team license">Order</a>
+      <details class="order">
+        <summary class="button" aria-label="Order the Team license">Order</summary>
+        <p>Copy this text into an email to <strong>bhaskar9980@gmail.com</strong> and fill in the empty lines. Gmail or Outlook in your browser is fine, too.</p>
+        <pre>Hello,
+please send me the invoice for this order.
+
+Plan: Team
+Quantity: 5 computers
+Organization:
+Name:
+Email:
+Country:
+VAT or GST number:</pre>
+        <p class="actions"><button type="button" class="button" disabled>Copy the text</button> <a href="mailto:bhaskar9980@gmail.com?subject=TagCarry%20order&amp;body=Hello%2C%0D%0Aplease%20send%20me%20the%20invoice%20for%20this%20order.%0D%0A%0D%0APlan%3A%20Team%0D%0AQuantity%3A%205%20computers%0D%0AOrganization%3A%20%0D%0AName%3A%20%0D%0AEmail%3A%20%0D%0ACountry%3A%20%0D%0AVAT%20or%20GST%20number%3A%20">Or open it in your email program</a> <span role="status"></span></p>
+      </details>
     </div>
     <div class="plan">
       <h3>Repair service</h3>
       <p class="price"><strong>$99</strong> per PDF</p>
       <p>You send the old and the new PDF and get the repaired PDF and a report back. You install nothing.</p>
       <p class="muted">Up to 50 pages, a PDF with 100 pages counts as two. NDA on request</p>
-      <a class="button" href="mailto:bhaskar9980@gmail.com?subject=TagCarry%20order&amp;body=Hello%2C%0D%0Aplease%20send%20me%20the%20invoice%20for%20this%20order.%0D%0A%0D%0APlan%3A%20Repair%20service%0D%0AQuantity%3A%201%20PDF%0D%0AOrganization%3A%20%0D%0AName%3A%20%0D%0AEmail%3A%20%0D%0ACountry%3A%20%0D%0AVAT%20or%20GST%20number%3A%20" aria-label="Order the repair service">Order</a>
+      <details class="order">
+        <summary class="button" aria-label="Order the repair service">Order</summary>
+        <p>Copy this text into an email to <strong>bhaskar9980@gmail.com</strong> and fill in the empty lines. Gmail or Outlook in your browser is fine, too.</p>
+        <pre>Hello,
+please send me the invoice for this order.
+
+Plan: Repair service
+Quantity: 1 PDF
+Organization:
+Name:
+Email:
+Country:
+VAT or GST number:</pre>
+        <p class="actions"><button type="button" class="button" disabled>Copy the text</button> <a href="mailto:bhaskar9980@gmail.com?subject=TagCarry%20order&amp;body=Hello%2C%0D%0Aplease%20send%20me%20the%20invoice%20for%20this%20order.%0D%0A%0D%0APlan%3A%20Repair%20service%0D%0AQuantity%3A%201%20PDF%0D%0AOrganization%3A%20%0D%0AName%3A%20%0D%0AEmail%3A%20%0D%0ACountry%3A%20%0D%0AVAT%20or%20GST%20number%3A%20">Or open it in your email program</a> <span role="status"></span></p>
+      </details>
     </div>
     <h3>How to buy</h3>
     <ol class="steps">
-      <li>Click <strong>Order</strong>. Your email program opens with the order. Fill in your name and country, and send it. Without an email program, write to <a href="mailto:bhaskar9980@gmail.com">bhaskar9980@gmail.com</a>.</li>
+      <li>Click <strong>Order</strong>. Copy the text into an email to us, and fill in your name and country.</li>
       <li>You get the invoice by email and pay it within 15 days.</li>
       <li>After your payment you get the license key by email, within one working day. Enter it in TagCarry on the page Plans. For the repair service, we ask you for the two PDFs.</li>
     </ol>
@@ -182,14 +215,14 @@
     <div class="two">
       <div>
         <h3>Windows</h3>
-        <p>Download the <a href="https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.0/TagCarry-1.2.0-windows.zip">ZIP file</a>, unpack it and double-click <strong>tagcarry.exe</strong>. Your browser opens with TagCarry.</p>
+        <p>Download the <a href="https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/TagCarry-1.2.1-windows.zip">ZIP file</a>, unpack it and double-click <strong>tagcarry.exe</strong>. Your browser opens with TagCarry.</p>
         <p>Windows warns you the first time, because the program has no paid certificate. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
       </div>
       <div>
         <h3>Mac, Linux and build servers</h3>
         <p>You need Python 3.11 or newer.</p>
         <pre>python3 -m venv ~/tagcarry
-~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.0/tagcarry-1.2.0-py3-none-any.whl
+~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
 ~/tagcarry/bin/tagcarry serve --open</pre>
       </div>
     </div>
@@ -208,5 +241,20 @@
 </main>
 
 <footer>© 2026 Bhaskar Rongali</footer>
+<script>
+  for (const button of document.querySelectorAll(".order button")) {
+    const order = button.closest("details"), text = order.querySelector("pre"), status = order.querySelector("[role=status]");
+    button.disabled = false;
+    button.onclick = async () => {
+      getSelection().selectAllChildren(text);
+      try {
+        await navigator.clipboard.writeText(text.textContent);
+        status.textContent = "Copied.";
+      } catch {
+        status.textContent = "The text is selected. Copy it now.";
+      }
+    };
+  }
+</script>
 </body>
 </html>

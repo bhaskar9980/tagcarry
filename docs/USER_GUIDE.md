@@ -28,7 +28,7 @@ You need Python 3.11 or newer. The package is readable Python code, so your IT d
 
 ```bash
 python3 -m venv ~/tagcarry
-~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.0/tagcarry-1.2.0-py3-none-any.whl
+~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
 ~/tagcarry/bin/tagcarry serve --open
 ```
 
@@ -95,7 +95,7 @@ tagcarry repair sample_corpus\pair_01_annual_report\v2_reexported.pdf `
   --dpi 100 `
   --json .local_jobs\repair_report.json
 ```
-Needs a license or the trial. Never overwrites the input PDF. Applies deterministic mechanical fixes, carries forward verified attributes from `--ref-v1`, gives headings and table headers that became normal text their tag back (`CARRY-ROLE`), lists changed pictures that still have the old description (`CHECK-ALT`), rebuilds `/ParentTree`, verifies after-repair `audit` + `veraPDF`, and renders 3-panel pixel-diff proof PNGs (`Before | Repaired | Diff Heatmap`). `losses_left` in the output lists what from `v1` is still lost, like a heading with another level or a changed reading order, and new text that may need another tag (`NEW_TAG`).
+Needs a license or the trial. Never overwrites the input PDF. Applies deterministic mechanical fixes, carries forward verified attributes from `--ref-v1`, gives headings and table headers that became normal text their tag back (`CARRY-ROLE`), gives links without a description (`/Contents`) the one from `--ref-v1` (`CARRY-LINK`) or else their visible text, lists changed pictures that still have the old description (`CHECK-ALT`), rebuilds `/ParentTree`, verifies after-repair `audit` + `veraPDF`, and renders 3-panel pixel-diff proof PNGs (`Before | Repaired | Diff Heatmap`). `losses_left` in the output lists what from `v1` is still lost, like a heading with another level or a changed reading order, and new text that may need another tag (`NEW_TAG`).
 
 #### `serve`: Start the local web workbench
 ```powershell
@@ -180,7 +180,7 @@ TagCarry runs on your own build server, so your PDFs never leave it. Every syste
 - uses: actions/setup-python@v7
   with:
     python-version: 3.12
-- run: pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.0/tagcarry-1.2.0-py3-none-any.whl
+- run: pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
 - run: tagcarry ci-gate new.pdf --ref-v1 old.pdf --out-pdf repaired.pdf --require-zero-drift
   env:
     TAGCARRY_LICENSE_KEY: ${{ secrets.TAGCARRY_LICENSE_KEY }}
@@ -194,18 +194,18 @@ Save this as `Dockerfile`:
 
 ```dockerfile
 FROM python:3.12-slim
-RUN pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.0/tagcarry-1.2.0-py3-none-any.whl
+RUN pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
 ENTRYPOINT ["tagcarry"]
 ```
 
 Then:
 
 ```bash
-docker build -t tagcarry:1.2.0 .
+docker build -t tagcarry:1.2.1 .
 mkdir -p out
 docker run --rm --network none --user "$(id -u):$(id -g)" -e TAGCARRY_LICENSE_KEY \
   -v "$(pwd)/pdfs:/input:ro" -v "$(pwd)/out:/output" \
-  tagcarry:1.2.0 repair /input/new.pdf --ref-v1 /input/old.pdf --out /output/repaired.pdf
+  tagcarry:1.2.1 repair /input/new.pdf --ref-v1 /input/old.pdf --out /output/repaired.pdf
 ```
 
 `--network none` means that the program has no connection at all.
@@ -233,9 +233,9 @@ TagCarry makes no connection to the internet. It has no updates of its own, no f
 | `To save a repaired PDF, …` | Start the free trial or enter your license key, see [License](#license). |
 | `This is not a complete license key` | Copy the whole key from the email, from `TC1` to the last letter. |
 | Unembedded font error (`UA-FONT-01`) | TagCarry intentionally marks this `semantic_review` (`auto_fixable: false`). Re-export from the source app (InDesign/Word) with all fonts embedded. |
-| Text that cannot be read out (`UA-FONT-02`) | The letters have no meaning a screen reader could use, only shapes. Export again with another font or with Unicode text. |
+| Font does not name its letters (`UA-FONT-02`) | The letters are only shapes, so a screen reader can read nonsense. Export again with another font or with Unicode text. Sometimes the file names the letters next to the text. Then a screen reader can read them and the gate lets the file pass, but a PDF/UA checker still reports it. |
 | Link or form field without a tag (`UA-ANNOT-01`) | A screen reader does not announce it. Tag it in your PDF editor. |
-| Link, form field or comment without a description, or in the wrong tag (`UA-ANNOT-02`) | A screen reader reads the description of a link (`/Contents`) or field (`/TU`, often called tooltip). Add it in your PDF editor. |
+| Link, form field or comment without a description, or in the wrong tag (`UA-ANNOT-02`) | A screen reader reads the description of a link (`/Contents`) or field (`/TU`, often called tooltip). TagCarry gives a link its old description or its visible text. What is still reported after the repair needs you: add it in your PDF editor. |
 | Tags in the wrong order (`UA-STRUCT-01`) | For example text directly in a list, or table rows with different numbers of cells. Repair the tags in your PDF editor. |
 | Font or file settings (`UA-FONT-03`, `UA-FILE-01`) | The program that made the PDF wrote settings that PDF/UA does not allow. Update it, or choose other export settings. |
 | Unknown language code (`UA-LANG-01`) | Use a code like `en` or `pt-BR` for the document or the marked text. |
