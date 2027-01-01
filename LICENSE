@@ -1,20 +1,20 @@
-TagKeep License Agreement
-Version of December 30, 2026
+TagCarry License Agreement
+Version of January 1, 2027
 
 Copyright (c) 2026 Bhaskar Rongali. All rights reserved.
 Contact: bhaskar9980@gmail.com
 
-"We" is Bhaskar Rongali, the owner of TagKeep. "You" is the person or the
-organization that uses TagKeep. When you use TagKeep, you accept this
-agreement. If you do not accept it, do not use TagKeep.
+"We" is Bhaskar Rongali, the owner of TagCarry. "You" is the person or the
+organization that uses TagCarry. When you use TagCarry, you accept this
+agreement. If you do not accept it, do not use TagCarry.
 
 1. What this agreement covers
-   TagKeep 1.1.0 and every later version: the program, its web app and its
-   documentation. Version 1.0.0 was published under the MIT License. This
-   agreement changes nothing about version 1.0.0.
+   TagCarry 1.2.0 and every later version: the program, its web app and its
+   documentation. Earlier versions had another name and their own license.
+   This agreement changes nothing about them.
 
 2. Free use
-   You may install TagKeep on as many computers as you want and check and
+   You may install TagCarry on as many computers as you want and check and
    compare PDFs with it, without paying. Once on each computer, you may also
    save repaired PDFs for a trial time of 14 days.
 
@@ -27,9 +27,9 @@ agreement. If you do not accept it, do not use TagKeep.
    has ended.
 
 4. What you may not do
-   You may not sell, rent, publish or pass on TagKeep or a license key, change
-   TagKeep, or go around the license check. You may make backup copies, and
-   you may read the source code in the package to see what TagKeep does. Where
+   You may not sell, rent, publish or pass on TagCarry or a license key, change
+   TagCarry, or go around the license check. You may make backup copies, and
+   you may read the source code in the package to see what TagCarry does. Where
    the law gives you more rights, you keep them.
 
 5. Help and new versions
@@ -41,17 +41,17 @@ agreement. If you do not accept it, do not use TagKeep.
    paid. After that you may no longer use the key.
 
 7. Your PDFs
-   TagKeep works on your computer and sends us nothing. PDFs that you send us
+   TagCarry works on your computer and sends us nothing. PDFs that you send us
    for the repair service are used only for this work. We delete them 7 days
    after you got the result, or earlier if you ask for it.
 
 8. No promise about the law
-   TagKeep checks technical rules of PDF/UA-1. This is no proof that a PDF
+   TagCarry checks technical rules of PDF/UA-1. This is no proof that a PDF
    meets a law, for example the ADA, Section 508 or the European
    Accessibility Act. A person has to check each PDF before you publish it.
 
 9. No warranty, limited liability
-   As far as the law allows, TagKeep and the repair service are provided "as
+   As far as the law allows, TagCarry and the repair service are provided "as
    is", without any warranty. As far as the law allows, we are not liable for
    lost profit, lost data or other indirect damage, and our liability is
    limited to what you paid us in the 12 months before the damage. This does
@@ -63,7 +63,7 @@ agreement. If you do not accept it, do not use TagKeep.
     break this agreement and do not stop within 14 days after we wrote to you.
 
 11. Parts made by others
-    TagKeep contains parts with their own licenses. They are listed in
+    TagCarry contains parts with their own licenses. They are listed in
     THIRD_PARTY_NOTICES.md. For these parts, their licenses count, and nothing
     here takes away the rights that they give you.
 

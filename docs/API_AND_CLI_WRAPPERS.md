@@ -1,4 +1,4 @@
-# TagKeep: API, commands and wrappers
+# TagCarry: API, commands and wrappers
 
 Everything runs on your own computer or build server. The HTTP API answers only on `127.0.0.1`. Checking and comparing is free. Saving a repaired PDF needs a license or the free trial, see [License](USER_GUIDE.md#license). Without one, the HTTP API answers with the status 402.
 
@@ -6,19 +6,19 @@ Everything runs on your own computer or build server. The HTTP API answers only 
 
 ## 1. Python
 
-`TagKeepClient()` does the work itself, without a server. `TagKeepClient("http://127.0.0.1:8765")` sends it to a TagKeep that is already running, and tries again by itself if that one is busy.
+`TagCarryClient()` does the work itself, without a server. `TagCarryClient("http://127.0.0.1:8765")` sends it to a TagCarry that is already running, and tries again by itself if that one is busy.
 
 ```python
-from tagkeep.client import TagKeepClient
+from tagcarry.client import TagCarryClient
 
 # Direct in-process mode
-cli = TagKeepClient()
+cli = TagCarryClient()
 audit = cli.audit("v2_reexported.pdf", run_verapdf=False)
 diff = cli.diff("v1_remediated.pdf", "v2_reexported.pdf")
 manifest = cli.repair("v2_reexported.pdf", out_pdf="repaired.pdf", ref_v1="v1_remediated.pdf")
 
 # Loopback HTTP API mode with idempotent async batch
-with TagKeepClient("http://127.0.0.1:8765") as remote:
+with TagCarryClient("http://127.0.0.1:8765") as remote:
     task = remote.submit_async_batch(
         zip_file="docs.zip", earlier_files=["last_year.zip"], idempotency_key="nightly-2026-12-28"
     )
@@ -29,7 +29,7 @@ with TagKeepClient("http://127.0.0.1:8765") as remote:
 
 ## 2. HTTP API
 
-It runs as long as the web app runs. `tagkeep serve` starts both.
+It runs as long as the web app runs. `tagcarry serve` starts both.
 
 - Send files as form data, for example `curl -F "file=@report.pdf" http://127.0.0.1:8765/api/v1/audit`.
 - An error comes as JSON with a text in `detail`. The status 402 means that saving needs a license or the trial, 409 that something else is running with the same files, and 429 that too much is waiting already.
@@ -39,13 +39,13 @@ It runs as long as the web app runs. `tagkeep serve` starts both.
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/v1/reference` | All commands and endpoints, as on the page API & CLI. |
-| `GET` | `/api/v1/health` | Shows that TagKeep is running, and its version. |
-| `GET` | `/healthz` | Shows that TagKeep is running, and its version. |
+| `GET` | `/api/v1/health` | Shows that TagCarry is running, and its version. |
+| `GET` | `/healthz` | Shows that TagCarry is running, and its version. |
 | `GET` | `/readyz` | Shows that the saved checks can be read, and how many background tasks are running. |
 | `GET` | `/api/v1/metrics` | Numbers for monitoring: uptime, checks, batches, tasks and disk space. |
 | `GET` | `/api/v1/doctor` | Shows the version, the place of your data, and if veraPDF and Java were found. |
 | `GET` | `/api/v1/rules` | All built-in rules. |
-| `GET` | `/api/v1/fixtures` | The sample PDFs that come with TagKeep. |
+| `GET` | `/api/v1/fixtures` | The sample PDFs that come with TagCarry. |
 | `POST` | `/api/v1/fixtures/{fixture_id}/run` | Repairs one of the samples and saves it as a check. Takes lang, merge_split_spans and run_verapdf, like analyze. |
 | `POST` | `/api/v1/analyze` | Checks and repairs a PDF and saves it as a check. |
 | `POST` | `/api/v1/audit` | Checks one PDF and lists every problem. Saves nothing. |
@@ -90,34 +90,34 @@ It runs as long as the web app runs. `tagkeep serve` starts both.
 
 ## 3. Commands
 
-`tagkeep <command> --help` and the page **API & CLI** in the web app show the options. The [user guide](USER_GUIDE.md#2-commands) has examples.
+`tagcarry <command> --help` and the page **API & CLI** in the web app show the options. The [user guide](USER_GUIDE.md#2-commands) has examples.
 
 | Command | What it does |
 |---|---|
-| `tagkeep repair` | Repairs a PDF. With the earlier version, lost tags come back. |
-| `tagkeep audit` | Checks one PDF and lists every problem. |
-| `tagkeep diff` | Compares two versions and lists what got lost in the new one. |
-| `tagkeep batch` | Repairs many PDFs at once. Exit code 2: a PDF failed. |
-| `tagkeep resume-batch` | Continues a batch that was interrupted. |
-| `tagkeep ci-gate` | Checks a PDF in a build. Exit code 0: passed, 2: not good enough, 1: the check could not run. |
-| `tagkeep watch` | Repairs every PDF that arrives in a folder, until you stop it with Ctrl+C. |
-| `tagkeep report` | Makes a report from the file of repair --json. |
-| `tagkeep license` | Starts the free trial, or shows, enters or removes your license key. |
-| `tagkeep doctor` | Shows the version, the place of your data, and if veraPDF and Java were found. |
-| `tagkeep rules` | Lists all built-in rules. |
-| `tagkeep fixtures` | Makes sample PDFs to try TagKeep with. |
-| `tagkeep serve` | Starts the web app and the HTTP API on this computer. |
+| `tagcarry repair` | Repairs a PDF. With the earlier version, lost tags come back. |
+| `tagcarry audit` | Checks one PDF and lists every problem. |
+| `tagcarry diff` | Compares two versions and lists what got lost in the new one. |
+| `tagcarry batch` | Repairs many PDFs at once. Exit code 2: a PDF failed. |
+| `tagcarry resume-batch` | Continues a batch that was interrupted. |
+| `tagcarry ci-gate` | Checks a PDF in a build. Exit code 0: passed, 2: not good enough, 1: the check could not run. |
+| `tagcarry watch` | Repairs every PDF that arrives in a folder, until you stop it with Ctrl+C. |
+| `tagcarry report` | Makes a report from the file of repair --json. |
+| `tagcarry license` | Starts the free trial, or shows, enters or removes your license key. |
+| `tagcarry doctor` | Shows the version, the place of your data, and if veraPDF and Java were found. |
+| `tagcarry rules` | Lists all built-in rules. |
+| `tagcarry fixtures` | Makes sample PDFs to try TagCarry with. |
+| `tagcarry serve` | Starts the web app and the HTTP API on this computer. |
 
-- **Remote API mode on CLI:** Pass `--api-url http://127.0.0.1:8765` (or set `TAGKEEP_API_URL`) to route `audit`, `diff`, `repair`, `batch`, `resume-batch`, `doctor`, or `ci-gate` through a warm server daemon with retries.
+- **Remote API mode on CLI:** Pass `--api-url http://127.0.0.1:8765` (or set `TAGCARRY_API_URL`) to route `audit`, `diff`, `repair`, `batch`, `resume-batch`, `doctor`, or `ci-gate` through a warm server daemon with retries.
 - **CI Regression Gate (`ci-gate`):**
 
 ```bash
-tagkeep ci-gate build/manual_v2.pdf \
+tagcarry ci-gate build/manual_v2.pdf \
   --ref-v1 baseline/manual_v1.pdf \
   --out-pdf build/manual_repaired.pdf \
   --require-zero-drift \
-  --sarif artifacts/tagkeep.sarif \
-  --junit artifacts/tagkeep.xml \
+  --sarif artifacts/tagcarry.sarif \
+  --junit artifacts/tagcarry.xml \
   --github-summary "$GITHUB_STEP_SUMMARY"
 ```
 
@@ -128,19 +128,19 @@ Exit codes: `0` = passed, `2` = gate failed thresholds, `1` = runtime error. `ba
 - **Fault-Tolerant Hotfolder Watcher (`watch`):**
 
 ```bash
-tagkeep watch ./inbox_pdfs \
+tagcarry watch ./inbox_pdfs \
   --ref-dir ./baseline_v1 \
   --out ./repaired_out \
   --interval 2.0
 ```
 
-Verifies file write stability before ingesting, records atomic `.tagkeep_watch_state.json`, emits `<name>_repaired.pdf` + `<name>_report.html`, and isolates corrupted PDFs in `_failed/` without stopping the watcher. If the server from `--api-url` is away for a moment, the watcher tries the same PDF again.
+Verifies file write stability before ingesting, records atomic `.tagcarry_watch_state.json`, emits `<name>_repaired.pdf` + `<name>_report.html`, and isolates corrupted PDFs in `_failed/` without stopping the watcher. If the server from `--api-url` is away for a moment, the watcher tries the same PDF again.
 
 ---
 
 ## 4. Cross-Platform Wrappers (`wrappers/`)
 
-- **GitHub Action:** [`wrappers/github-action/action.yml`](../wrappers/github-action/action.yml), for TagKeep in a build with many options. Install the package first, and put the license key into `TAGKEEP_LICENSE_KEY` in the `env` of the job. The [short way](USER_GUIDE.md#5-build-servers-and-docker) needs no action.
-- **Node 20/22+ ESM Client & CLI:** [`wrappers/node/tagkeep-wrapper.mjs`](../wrappers/node/tagkeep-wrapper.mjs) (`zero` npm dependencies)
-- **PowerShell Module:** [`wrappers/powershell/TagKeep.psm1`](../wrappers/powershell/TagKeep.psm1)
-- **POSIX Bash Wrapper:** [`wrappers/bash/tagkeep.sh`](../wrappers/bash/tagkeep.sh)
+- **GitHub Action:** [`wrappers/github-action/action.yml`](../wrappers/github-action/action.yml), for TagCarry in a build with many options. Install the package first, and put the license key into `TAGCARRY_LICENSE_KEY` in the `env` of the job. The [short way](USER_GUIDE.md#5-build-servers-and-docker) needs no action.
+- **Node 20/22+ ESM Client & CLI:** [`wrappers/node/tagcarry-wrapper.mjs`](../wrappers/node/tagcarry-wrapper.mjs) (`zero` npm dependencies)
+- **PowerShell Module:** [`wrappers/powershell/TagCarry.psm1`](../wrappers/powershell/TagCarry.psm1)
+- **POSIX Bash Wrapper:** [`wrappers/bash/tagcarry.sh`](../wrappers/bash/tagcarry.sh)

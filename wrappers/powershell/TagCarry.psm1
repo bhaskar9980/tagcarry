@@ -1,12 +1,12 @@
-# TagKeep Windows PowerShell 5.1 / 7+ Wrapper Module
-# Usage: Import-Module .\wrappers\powershell\TagKeep.psm1 -Force
+# TagCarry Windows PowerShell 5.1 / 7+ Wrapper Module
+# Usage: Import-Module .\wrappers\powershell\TagCarry.psm1 -Force
 
 Set-StrictMode -Version Latest
 
 # PowerShell 7 uses HTTP_PROXY even for 127.0.0.1; version 5.1 does not know -NoProxy
 $script:NoProxy = if ($PSVersionTable.PSVersion.Major -ge 6) { @{ NoProxy = $true } } else { @{} }
 
-function Assert-TagKeepLoopback {
+function Assert-TagCarryLoopback {
     param(
         [Parameter(Mandatory = $true)][string]$Url,
         [switch]$AllowRemote
@@ -14,15 +14,15 @@ function Assert-TagKeepLoopback {
     if ($AllowRemote) { return }
     $uri = [System.Uri]$Url
     if ($uri.Scheme -notin @('http', 'https')) {
-        throw "Invalid URL scheme for TagKeep: $Url"
+        throw "Invalid URL scheme for TagCarry: $Url"
     }
     $h = $uri.Host.ToLowerInvariant()
     if ($h -notin @('127.0.0.1', 'localhost', '::1', '[::1]')) {
-        throw "Refusing non-loopback TagKeep URL $Url (pass -AllowRemote to override)."
+        throw "Refusing non-loopback TagCarry URL $Url (pass -AllowRemote to override)."
     }
 }
 
-function Resolve-TagKeepRoot {
+function Resolve-TagCarryRoot {
     param([string]$RootPath = '')
     if ($RootPath -and (Test-Path $RootPath)) {
         return (Resolve-Path $RootPath).Path
@@ -31,26 +31,26 @@ function Resolve-TagKeepRoot {
     return (Resolve-Path (Join-Path $scriptDir '..\..')).Path
 }
 
-function Test-TagKeepHealth {
+function Test-TagCarryHealth {
     [CmdletBinding()]
     param(
         [string]$BaseUrl = 'http://127.0.0.1:8765',
         [switch]$AllowRemote,
         [int]$TimeoutSec = 5
     )
-    Assert-TagKeepLoopback -Url $BaseUrl -AllowRemote:$AllowRemote
+    Assert-TagCarryLoopback -Url $BaseUrl -AllowRemote:$AllowRemote
     $uri = "$($BaseUrl.TrimEnd('/'))/api/v1/health"
     return Invoke-RestMethod -Uri $uri -Method Get -TimeoutSec $TimeoutSec @script:NoProxy
 }
 
-function Wait-TagKeepReady {
+function Wait-TagCarryReady {
     [CmdletBinding()]
     param(
         [string]$BaseUrl = 'http://127.0.0.1:8765',
         [switch]$AllowRemote,
         [int]$TimeoutSec = 30
     )
-    Assert-TagKeepLoopback -Url $BaseUrl -AllowRemote:$AllowRemote
+    Assert-TagCarryLoopback -Url $BaseUrl -AllowRemote:$AllowRemote
     $deadline = (Get-Date).AddSeconds($TimeoutSec)
     $uri = "$($BaseUrl.TrimEnd('/'))/readyz"
     while ((Get-Date) -lt $deadline) {
@@ -63,16 +63,16 @@ function Wait-TagKeepReady {
             Start-Sleep -Milliseconds 300
         }
     }
-    throw "TagKeep server at $BaseUrl did not become ready within ${TimeoutSec}s."
+    throw "TagCarry server at $BaseUrl did not become ready within ${TimeoutSec}s."
 }
 
-function Invoke-TagKeepCli {
+function Invoke-TagCarryCli {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)][string[]]$Arguments,
         [string]$RootPath = ''
     )
-    $root = Resolve-TagKeepRoot -RootPath $RootPath
+    $root = Resolve-TagCarryRoot -RootPath $RootPath
     $py = Join-Path $root '.venv\Scripts\python.exe'
     if (-not (Test-Path $py)) {
         $py = 'python'
@@ -81,7 +81,7 @@ function Invoke-TagKeepCli {
     $ErrorActionPreference = 'Continue'  # 5.1 turns every line on stderr into an exception otherwise
     try {
         $env:PYTHONPATH = $root  # works from every folder, and relative PDF paths stay valid
-        $all = @(& $py -m tagkeep @Arguments 2>&1)
+        $all = @(& $py -m tagcarry @Arguments 2>&1)
         $code = $LASTEXITCODE
     } finally {
         $env:PYTHONPATH = $oldPythonPath
@@ -94,7 +94,7 @@ function Invoke-TagKeepCli {
     }
 }
 
-function Invoke-TagKeepAudit {
+function Invoke-TagCarryAudit {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)][string]$PdfPath,
@@ -102,19 +102,19 @@ function Invoke-TagKeepAudit {
         [string]$ApiUrl = '',
         [switch]$AllowRemote
     )
-    if ($ApiUrl) { Assert-TagKeepLoopback -Url $ApiUrl -AllowRemote:$AllowRemote }
+    if ($ApiUrl) { Assert-TagCarryLoopback -Url $ApiUrl -AllowRemote:$AllowRemote }
     $argsList = @('audit', $PdfPath)
     if ($NoVeraPdf) { $argsList += '--no-verapdf' }
     if ($ApiUrl) { $argsList += @('--api-url', $ApiUrl) }
     if ($AllowRemote) { $argsList += '--allow-remote' }
-    $res = Invoke-TagKeepCli -Arguments $argsList
+    $res = Invoke-TagCarryCli -Arguments $argsList
     if ($res.ExitCode -ne 0) {
-        throw "TagKeep audit failed (exit $($res.ExitCode)): $($res.Output)"
+        throw "TagCarry audit failed (exit $($res.ExitCode)): $($res.Output)"
     }
     return ($res.Output | ConvertFrom-Json)
 }
 
-function Invoke-TagKeepRepair {
+function Invoke-TagCarryRepair {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)][string]$TargetPdf,
@@ -126,21 +126,21 @@ function Invoke-TagKeepRepair {
         [string]$ApiUrl = '',
         [switch]$AllowRemote
     )
-    if ($ApiUrl) { Assert-TagKeepLoopback -Url $ApiUrl -AllowRemote:$AllowRemote }
+    if ($ApiUrl) { Assert-TagCarryLoopback -Url $ApiUrl -AllowRemote:$AllowRemote }
     $argsList = @('repair', $TargetPdf, '--out', $OutPdf, '--lang', $Lang)
     if ($RefV1) { $argsList += @('--ref-v1', $RefV1) }
     if ($MergeSplitSpans) { $argsList += '--merge-split-spans' }
     if ($NoVeraPdf) { $argsList += '--no-verapdf' }
     if ($ApiUrl) { $argsList += @('--api-url', $ApiUrl) }
     if ($AllowRemote) { $argsList += '--allow-remote' }
-    $res = Invoke-TagKeepCli -Arguments $argsList
+    $res = Invoke-TagCarryCli -Arguments $argsList
     if ($res.ExitCode -ne 0) {
-        throw "TagKeep repair failed (exit $($res.ExitCode)): $($res.Output)"
+        throw "TagCarry repair failed (exit $($res.ExitCode)): $($res.Output)"
     }
     return ($res.Output | ConvertFrom-Json)
 }
 
-function Test-TagKeepCiGate {
+function Test-TagCarryCiGate {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)][string]$TargetPdf,
@@ -155,7 +155,7 @@ function Test-TagKeepCiGate {
         [string]$ApiUrl = '',
         [switch]$AllowRemote
     )
-    if ($ApiUrl) { Assert-TagKeepLoopback -Url $ApiUrl -AllowRemote:$AllowRemote }
+    if ($ApiUrl) { Assert-TagCarryLoopback -Url $ApiUrl -AllowRemote:$AllowRemote }
     $argsList = @(
         'ci-gate', $TargetPdf,
         '--max-regressions', "$MaxRegressions",
@@ -169,16 +169,16 @@ function Test-TagKeepCiGate {
     if ($JUnitOut) { $argsList += @('--junit', $JUnitOut) }
     if ($ApiUrl) { $argsList += @('--api-url', $ApiUrl) }
     if ($AllowRemote) { $argsList += '--allow-remote' }
-    return Invoke-TagKeepCli -Arguments $argsList
+    return Invoke-TagCarryCli -Arguments $argsList
 }
 
 Export-ModuleMember -Function @(
-    'Assert-TagKeepLoopback',
-    'Resolve-TagKeepRoot',
-    'Test-TagKeepHealth',
-    'Wait-TagKeepReady',
-    'Invoke-TagKeepCli',
-    'Invoke-TagKeepAudit',
-    'Invoke-TagKeepRepair',
-    'Test-TagKeepCiGate'
+    'Assert-TagCarryLoopback',
+    'Resolve-TagCarryRoot',
+    'Test-TagCarryHealth',
+    'Wait-TagCarryReady',
+    'Invoke-TagCarryCli',
+    'Invoke-TagCarryAudit',
+    'Invoke-TagCarryRepair',
+    'Test-TagCarryCiGate'
 )

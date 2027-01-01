@@ -1,6 +1,6 @@
-name: "TagKeep PDF/UA-1 CI Gate"
+name: "TagCarry PDF/UA-1 CI Gate"
 description: "Local-first zero-upload PDF/UA-1 structural v1->v2 regression check, repair, and zero-drift pixel proof."
-author: "TagKeep"
+author: "TagCarry"
 
 inputs:
   target:
@@ -39,23 +39,23 @@ inputs:
     required: false
     default: "false"
   api-url:
-    description: "Optional running TagKeep API URL (e.g. http://127.0.0.1:8765)."
+    description: "Optional running TagCarry API URL (e.g. http://127.0.0.1:8765)."
     required: false
     default: ""
   out-pdf:
-    description: "Save the repaired PDF here and publish this file. Needs a license key in the variable TAGKEEP_LICENSE_KEY of the job. Without out-pdf, the target itself must be free of errors."
+    description: "Save the repaired PDF here and publish this file. Needs a license key in the variable TAGCARRY_LICENSE_KEY of the job. Without out-pdf, the target itself must be free of errors."
     required: false
     default: ""
   sarif-file:
     description: "Optional output path for SARIF v2.1.0 file."
     required: false
-    default: "tagkeep-results.sarif"
+    default: "tagcarry-results.sarif"
   junit-file:
     description: "Optional output path for JUnit XML file."
     required: false
     default: ""
   python-bin:
-    description: "Python interpreter path with tagkeep installed."
+    description: "Python interpreter path with tagcarry installed."
     required: false
     default: "python"
 
@@ -70,7 +70,7 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - name: Run TagKeep CI Gate
+    - name: Run TagCarry CI Gate
       id: gate
       shell: bash
       env:
@@ -112,7 +112,7 @@ runs:
         [ -n "$INPUT_JUNIT" ] && args+=(--junit "$INPUT_JUNIT")
         [ -n "${GITHUB_STEP_SUMMARY:-}" ] && args+=(--github-summary "$GITHUB_STEP_SUMMARY")
 
-        "$PY_BIN" -m tagkeep "${args[@]}"
+        "$PY_BIN" -m tagcarry "${args[@]}"
         rc=$?
         echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
         if [ -n "$INPUT_SARIF" ] && [ -f "$INPUT_SARIF" ]; then

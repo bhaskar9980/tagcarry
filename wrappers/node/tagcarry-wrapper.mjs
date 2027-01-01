@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * TagKeep Node.js 20/22+ Zero-Dependency ESM API & CLI Wrapper.
- * Connects strictly to a loopback TagKeep server (`http://127.0.0.1:8765`)
- * unless `allowRemote: true` or `TAGKEEP_ALLOW_REMOTE=1` is explicitly set.
+ * TagCarry Node.js 20/22+ Zero-Dependency ESM API & CLI Wrapper.
+ * Connects strictly to a loopback TagCarry server (`http://127.0.0.1:8765`)
+ * unless `allowRemote: true` or `TAGCARRY_ALLOW_REMOTE=1` is explicitly set.
  */
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -20,10 +20,10 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 function validateBaseUrl(rawUrl, allowRemote = false) {
   const url = new URL(rawUrl);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new Error(`Invalid protocol for TagKeep API URL: ${url.protocol}`);
+    throw new Error(`Invalid protocol for TagCarry API URL: ${url.protocol}`);
   }
   if (!allowRemote && !LOOPBACK_HOSTS.has(url.hostname.toLowerCase())) {
-    throw new Error(`Refusing non-loopback TagKeep URL ${rawUrl} (pass allowRemote: true to override).`);
+    throw new Error(`Refusing non-loopback TagCarry URL ${rawUrl} (pass allowRemote: true to override).`);
   }
   return `${url.origin}${url.pathname.replace(/\/+$/, '')}`;
 }
@@ -32,10 +32,10 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export class TagKeepApiClient {
+export class TagCarryApiClient {
   constructor(options = {}) {
-    const rawUrl = options.baseUrl || process.env.TAGKEEP_API_URL || 'http://127.0.0.1:8765';
-    const allowRemote = Boolean(options.allowRemote || process.env.TAGKEEP_ALLOW_REMOTE === '1');
+    const rawUrl = options.baseUrl || process.env.TAGCARRY_API_URL || 'http://127.0.0.1:8765';
+    const allowRemote = Boolean(options.allowRemote || process.env.TAGCARRY_ALLOW_REMOTE === '1');
     this.baseUrl = validateBaseUrl(rawUrl, allowRemote);
     this.redirect = allowRemote ? 'follow' : 'error'; // else another program on this port could send the PDF anywhere
     this.maxRetries = Math.max(1, Number(options.maxRetries || 3));
@@ -180,10 +180,10 @@ export class TagKeepApiClient {
 async function runCli(argv) {
   const [cmd, ...rest] = argv;
   if (!cmd || cmd === '--help' || cmd === '-h') {
-    console.log('Usage: tagkeep-wrapper.mjs <health|doctor|metrics|audit|diff|repair|batch-async> [args...]');
+    console.log('Usage: tagcarry-wrapper.mjs <health|doctor|metrics|audit|diff|repair|batch-async> [args...]');
     return 0;
   }
-  const client = new TagKeepApiClient();
+  const client = new TagCarryApiClient();
   if (cmd === 'health') {
     console.log(JSON.stringify(await client.health(), null, 2));
   } else if (cmd === 'doctor') {
