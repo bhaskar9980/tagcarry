@@ -28,7 +28,7 @@ You need Python 3.11 or newer. The package is readable Python code, so your IT d
 
 ```bash
 python3 -m venv ~/tagcarry
-~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
+~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.2/tagcarry-1.2.2-py3-none-any.whl
 ~/tagcarry/bin/tagcarry serve --open
 ```
 
@@ -95,7 +95,7 @@ tagcarry repair sample_corpus\pair_01_annual_report\v2_reexported.pdf `
   --dpi 100 `
   --json .local_jobs\repair_report.json
 ```
-Needs a license or the trial. Never overwrites the input PDF. Applies deterministic mechanical fixes, carries forward verified attributes from `--ref-v1`, gives headings and table headers that became normal text their tag back (`CARRY-ROLE`), gives links without a description (`/Contents`) the one from `--ref-v1` (`CARRY-LINK`) or else their visible text, lists changed pictures that still have the old description (`CHECK-ALT`), rebuilds `/ParentTree`, verifies after-repair `audit` + `veraPDF`, and renders 3-panel pixel-diff proof PNGs (`Before | Repaired | Diff Heatmap`). `losses_left` in the output lists what from `v1` is still lost, like a heading with another level or a changed reading order, and new text that may need another tag (`NEW_TAG`).
+Needs a license or the trial. Never overwrites the input PDF. Applies deterministic mechanical fixes, carries forward verified attributes from `--ref-v1`, gives headings and table headers that became normal text their tag back (`CARRY-ROLE`), gives links without a description (`/Contents`) the one from `--ref-v1` (`CARRY-LINK`) or else their visible text, lists pictures that changed and does not copy their old description (`CHECK-ALT`), rebuilds `/ParentTree`, verifies after-repair `audit` + `veraPDF`, and renders 3-panel pixel-diff proof PNGs (`Before | Repaired | Diff Heatmap`). `losses_left` in the output lists what from `v1` is still lost, like a heading with another level or a changed reading order, and new text that may need another tag (`NEW_TAG`).
 
 #### `serve`: Start the local web workbench
 ```powershell
@@ -130,7 +130,7 @@ Navigate cleanly across the top-bar views and modal drawers:
    - **Options** holds the language for PDFs without one, joining of split lines (`merge_split_spans`) and `veraPDF`.
 2. **Result** (opens after a check, or from **History**)
    - The top shows how many problems are left, the `veraPDF` result and if the pages still look the same. Download the repaired PDF and the reports here.
-   - **Review:** pictures, headings and table headers. Lost tags that TagCarry put back are marked **Restored**. New text that looks like a heading, and the first cells of a new table without header cells, are marked **New, looks like H2** (or another tag), so that you choose their tag. Type a new description, choose another tag or table header direction, or tick **Do not restore**. Then click **Save and check again**.
+   - **Review:** pictures, headings and table headers. Lost tags that TagCarry put back are marked **Restored**. New text that looks like a heading, and the first cells of a new table without header cells, are marked **New, looks like H2** (or another tag), so that you choose their tag. A picture that changed does not get its earlier description back by itself: click **Use the earlier description** if it still fits. Type a new description, choose another tag or table header direction, or tick **Do not restore**. Then click **Save and check again**.
    - **Pages:** compare the pages with a slider, side by side, as a picture of the differences or with the tags on top. The list next to it shows what a screen reader says and reads it aloud.
    - **Changes:** what is different from the earlier version, with filters and a search.
    - **Problems and repairs:** open problems, what is still lost from the earlier version, new text that may need another tag, `veraPDF` rules that failed, and every repair.
@@ -180,7 +180,7 @@ TagCarry runs on your own build server, so your PDFs never leave it. Every syste
 - uses: actions/setup-python@v7
   with:
     python-version: 3.12
-- run: pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
+- run: pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.2/tagcarry-1.2.2-py3-none-any.whl
 - run: tagcarry ci-gate new.pdf --ref-v1 old.pdf --out-pdf repaired.pdf --require-zero-drift
   env:
     TAGCARRY_LICENSE_KEY: ${{ secrets.TAGCARRY_LICENSE_KEY }}
@@ -194,18 +194,18 @@ Save this as `Dockerfile`:
 
 ```dockerfile
 FROM python:3.12-slim
-RUN pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
+RUN pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.2/tagcarry-1.2.2-py3-none-any.whl
 ENTRYPOINT ["tagcarry"]
 ```
 
 Then:
 
 ```bash
-docker build -t tagcarry:1.2.1 .
+docker build -t tagcarry:1.2.2 .
 mkdir -p out
 docker run --rm --network none --user "$(id -u):$(id -g)" -e TAGCARRY_LICENSE_KEY \
   -v "$(pwd)/pdfs:/input:ro" -v "$(pwd)/out:/output" \
-  tagcarry:1.2.1 repair /input/new.pdf --ref-v1 /input/old.pdf --out /output/repaired.pdf
+  tagcarry:1.2.2 repair /input/new.pdf --ref-v1 /input/old.pdf --out /output/repaired.pdf
 ```
 
 `--network none` means that the program has no connection at all.
@@ -245,4 +245,5 @@ TagCarry makes no connection to the internet. It has no updates of its own, no f
 | Heading with another level (`ROLE_REGRESSED`) | TagCarry cannot know if the author wanted this. Choose the right tag on the **Review** tab. |
 | Changed reading order (`ORDER_SHIFTED`) | A screen reader reads this part earlier or later than in `v1`. If that is wrong, repair the order in your PDF editor. |
 | New heading or new table (`NEW_TAG`) | It was not in `v1`, so TagCarry cannot know its tag. It asks you if the text has the font and size of other headings, or if the table has no header cells. Choose the tag on the **Review** tab. A new heading that looks like normal text is not found: tag it in your PDF editor. |
-| Picture changed (`CHECK-ALT`) | The picture is another one, but it has the old description. Look at the picture. If the description fits, use the repaired file as the new `v1`. If not, type a new one on the **Review** tab. |
+| Picture changed (`CHECK-ALT`) | No checker finds a wrong description, so TagCarry does not copy the old one to a picture that changed. On the **Review** tab, click **Use the earlier description** if it still fits, or type a new one. Sometimes the PDF already has the old description: then check if it still fits. When all descriptions fit, use the repaired file as the new `v1`. |
+| Description like `P57#yIS1` (`UA-IMG-01`) | The Acrobat add-in for Word can write such codes instead of your descriptions. For TagCarry, such a picture has no description, so it copies the one from `v1`. |

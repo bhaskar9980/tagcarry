@@ -10,7 +10,7 @@ You made a PDF accessible, with descriptions for pictures, headings and table he
 - **You see what happened.** TagCarry lists every problem and repair, and compares the look of every page.
 - **One PDF or many.** Use the web app, the command line or the API, or let your build server check every PDF.
 
-**What it cannot do:** know the tags of new text (it asks you when new text looks like a heading, or when a new table has no header cells), add tags to a PDF that was exported without tags, write a description for a new picture, or promise that a PDF meets the law (ADA Title II, Section 508, European Accessibility Act). A person has to check the result.
+**What it cannot do:** know the tags of new text (it asks you when new text looks like a heading, or when a new table has no header cells), add tags to a PDF that was exported without tags, write a description for a new or changed picture, or promise that a PDF meets the law (ADA Title II, Section 508, European Accessibility Act). A person has to check the result.
 
 ## Price
 
@@ -39,7 +39,7 @@ You need Python 3.11 or newer.
 
 ```bash
 python3 -m venv ~/tagcarry
-~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
+~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.2/tagcarry-1.2.2-py3-none-any.whl
 ~/tagcarry/bin/tagcarry serve --open
 ```
 

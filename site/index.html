@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TagCarry: export a PDF again and keep its accessibility tags</title>
 <meta name="description" content="TagCarry takes picture descriptions, headings and table headers from the earlier version of a PDF and puts them into the new export. It works on your own computer.">
+<link rel="canonical" href="https://tagcarry.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TagCarry">
+<meta property="og:title" content="TagCarry: export a PDF again and keep its accessibility tags">
+<meta property="og:description" content="TagCarry takes picture descriptions, headings and table headers from the earlier version of a PDF and puts them into the new export. It works on your own computer.">
+<meta property="og:url" content="https://tagcarry.pages.dev/">
+<meta property="og:image" content="https://tagcarry.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TagCarry after checking an annual report: 0 of 13 problems left, veraPDF passed, and visual look unchanged.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TagCarry: export a PDF again and keep its accessibility tags">
+<meta name="twitter:description" content="TagCarry takes picture descriptions, headings and table headers from the earlier version of a PDF and puts them into the new export. It works on your own computer.">
+<meta name="twitter:image" content="https://tagcarry.pages.dev/og-image.png">
+<meta name="twitter:image:alt" content="TagCarry after checking an annual report: 0 of 13 problems left, veraPDF passed, and visual look unchanged.">
+<link rel="preload" as="font" type="font/woff2" href="geist-400.woff2" crossorigin>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
   /* Geist: Copyright 2024 The Geist Project Authors, SIL Open Font License 1.1, https://openfontlicense.org */
@@ -103,7 +119,7 @@
       <p>You made a PDF accessible. Then the text changed, and the new export from InDesign, Word or Canva came back without your descriptions, headings and table headers. TagCarry takes them from the earlier version and puts them into the new one.</p>
       <p>Your PDFs stay on your own computer.</p>
       <div class="actions">
-        <a class="button" href="https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/TagCarry-1.2.1-windows.zip">Download for Windows</a>
+        <a class="button" href="https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.2/TagCarry-1.2.2-windows.zip">Download for Windows</a>
         <a href="#install">Mac, Linux and build servers</a>
       </div>
       <p class="muted">Checking is free. Saving repaired PDFs is free for 14 days, without your email address.</p>
@@ -125,7 +141,10 @@
 
   <section>
     <h2>You see every repair before you publish</h2>
-    <img class="shot" src="screenshot.png" width="1271" height="1000" alt="TagCarry after the check of an annual report. 0 of 13 problems are left, veraPDF passed, and the look of the pages is unchanged. Below, the description of a bar chart and three table headers are marked as restored.">
+    <picture>
+      <source srcset="screenshot.webp" type="image/webp">
+      <img class="shot" src="screenshot.png" width="1271" height="1000" alt="TagCarry after the check of an annual report. 0 of 13 problems are left, veraPDF passed, and the look of the pages is unchanged. Below, the description of a bar chart and three table headers are marked as restored.">
+    </picture>
     <div class="facts">
       <div><h3>The pages look the same</h3><p>TagCarry compares every page before and after the repair and shows you the difference.</p></div>
       <div><h3>You decide about new things</h3><p>When new text looks like a heading, or a new table has no header cells, TagCarry asks you.</p></div>
@@ -138,7 +157,7 @@
     <h2>What it cannot do</h2>
     <ul>
       <li>Add tags to a PDF that was exported without any tags.</li>
-      <li>Write a description for a new picture.</li>
+      <li>Write a description for a new or changed picture.</li>
       <li>Promise that a PDF meets the law, for example the ADA, Section 508 or the European Accessibility Act. TagCarry checks technical rules of PDF/UA-1. A person has to check the result.</li>
     </ul>
   </section>
@@ -215,14 +234,14 @@ VAT or GST number:</pre>
     <div class="two">
       <div>
         <h3>Windows</h3>
-        <p>Download the <a href="https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/TagCarry-1.2.1-windows.zip">ZIP file</a>, unpack it and double-click <strong>tagcarry.exe</strong>. Your browser opens with TagCarry.</p>
+        <p>Download the <a href="https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.2/TagCarry-1.2.2-windows.zip">ZIP file</a>, unpack it and double-click <strong>tagcarry.exe</strong>. Your browser opens with TagCarry.</p>
         <p>Windows warns you the first time, because the program has no paid certificate. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
       </div>
       <div>
         <h3>Mac, Linux and build servers</h3>
         <p>You need Python 3.11 or newer.</p>
         <pre>python3 -m venv ~/tagcarry
-~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.1/tagcarry-1.2.1-py3-none-any.whl
+~/tagcarry/bin/pip install https://github.com/bhaskar9980/tagcarry/releases/download/v1.2.2/tagcarry-1.2.2-py3-none-any.whl
 ~/tagcarry/bin/tagcarry serve --open</pre>
       </div>
     </div>
